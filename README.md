@@ -1,1 +1,3 @@
 cv builder
+
+CV Builder is a Flask-based web application that leverages the Qwen2 large language model through Ollama to help users create professional and well-structured resumes. The application analyzes user-provided information, such as education, work experience, skills, and career details, and uses AI to generate clear, polished, and professional CV content. By combining a user-friendly Flask interface with local AI integration via Ollama, the project provides a fast, customizable, and privacy-focused resume creation experience.
