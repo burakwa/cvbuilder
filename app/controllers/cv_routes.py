@@ -62,7 +62,7 @@ def create_cv():
     # Generate CV using OllamaService
     try:
         cv_output = OllamaService.generate_cv(cv_input)
-        return render_template("result.html", cv_output=cv_output)
+        return render_template("ats_classic_resume_template.html", cv_output=cv_output)
     except Exception as e:
         flash(f"An error occurred while generating the CV: {str(e)}", "error")
         return render_template("form.html")
