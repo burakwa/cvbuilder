@@ -3,136 +3,170 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ cv_output.first_name|default('') }} {{ cv_output.last_name|default('') }} - Resume</title>
+    <title>{{ cv_output.full_name }} - ATS Resume</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Yazdırma (PDF) sırasında butonları gizle ve arka planı beyaz yap */
+        /* Yazdırma (PDF) ayarları */
         @media print {
-            body { background-color: white !important; padding: 0 !important; margin: 0 !important; }
+            body { background-color: white !important; }
             .no-print { display: none !important; }
-            .resume-container { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: 100% !important; }
+            .print-area { 
+                box-shadow: none !important; 
+                border: none !important; 
+                margin: 0 !important; 
+                padding: 20px !important;
+                max-width: 100% !important;
+            }
+            .grid-cols-3 { grid-template-columns: 1fr !important; }
         }
+        .ats-resume-text { line-height: 1.6; }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen py-8 px-4 font-sans text-gray-900">
+<body class="bg-gray-100 min-h-screen p-4 md:p-8 font-sans text-gray-900">
 
-    <!-- Üst Butonlar (Yazdırılmayacak) -->
-    <div class="max-w-4xl mx-auto mb-6 flex justify-end gap-4 no-print">
-        <a href="/" class="px-5 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-gray-50 transition">
-            ← Back to Form
-        </a>
-        <button onclick="window.print()" class="px-5 py-2 bg-blue-600 text-white rounded-lg shadow-sm hover:bg-blue-700 transition">
-            Print / Save as PDF
-        </button>
+    <!-- Üst Butonlar -->
+    <div class="max-w-7xl mx-auto mb-6 flex justify-between items-center no-print">
+        <a href="/" class="px-4 py-2 bg-white border rounded-lg shadow-sm hover:bg-gray-50 text-sm font-medium">← Back to Form</a>
+        <button onclick="window.print()" class="px-6 py-2 bg-indigo-600 text-white rounded-lg shadow-sm hover:bg-indigo-700 text-sm font-medium">Print / Save as PDF</button>
     </div>
 
-    <!-- CV CONTAINER (ATS Dostu Sade Tasarım) -->
-    <div class="resume-container max-w-4xl mx-auto bg-white p-10 shadow-lg border border-gray-200" style="font-family: 'Arial', sans-serif; line-height: 1.5;">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        <!-- BAŞLIK ALANI -->
-        <header class="border-b-2 border-black pb-4 mb-6">
-            <h1 class="text-3xl font-bold tracking-wide uppercase text-center">
-                {{ cv_output.first_name|default('') }} {{ cv_output.last_name|default('') }}
-            </h1>
-            <p class="text-lg text-center text-gray-700 mt-1">{{ cv_output.professional_title|default('') }}</p>
+        <!-- SOL: KLASİK ATS CV (Yazdırılan Alan) -->
+        <div class="lg:col-span-2 print-area bg-white p-8 md:p-12 shadow-lg border border-gray-200" style="font-family: 'Arial', sans-serif;">
             
-            <div class="flex flex-wrap justify-center gap-x-6 gap-y-1 mt-3 text-sm text-gray-800">
-                {% if cv_output.email %}<span>{{ cv_output.email }}</span>{% endif %}
-                {% if cv_output.phone %}<span>{{ cv_output.phone }}</span>{% endif %}
-                {% if cv_output.location %}<span>{{ cv_output.location }}</span>{% endif %}
-                {% if cv_output.linkedin %}<span>{{ cv_output.linkedin }}</span>{% endif %}
-            </div>
-        </header>
+            <!-- Başlık -->
+            <header class="text-center border-b-2 border-black pb-4 mb-6">
+                <h1 class="text-3xl font-bold tracking-wide uppercase">{{ cv_output.full_name }}</h1>
+                <p class="text-lg text-gray-700 mt-1">{{ cv_input.personal_information.professional_title }}</p>
+                
+                <div class="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-sm text-gray-800">
+                    <span>{{ cv_input.personal_information.email }}</span>
+                    {% if cv_input.personal_information.phone_number %}<span>| {{ cv_input.personal_information.phone_number }}</span>{% endif %}
+                    {% if cv_input.personal_information.linkedin_url %}<span>| {{ cv_input.personal_information.linkedin_url }}</span>{% endif %}
+                    {% if cv_input.personal_information.github_url %}<span>| {{ cv_input.personal_information.github_url }}</span>{% endif %}
+                </div>
+            </header>
 
-        <!-- PROFESSIONAL SUMMARY -->
-        {% if cv_output.summary %}
-        <section class="mb-6">
-            <h2 class="text-lg font-bold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3">Professional Summary</h2>
-            <p class="text-sm text-gray-800 leading-relaxed">
-                {{ cv_output.summary }}
-            </p>
-        </section>
-        {% endif %}
+            <!-- Özet -->
+            {% if cv_output.generated_professional_summary %}
+            <section class="mb-6 ats-resume-text">
+                <h2 class="text-lg font-bold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3">Professional Summary</h2>
+                <p>{{ cv_output.generated_professional_summary }}</p>
+            </section>
+            {% endif %}
 
-        <!-- CORE COMPETENCIES / SKILLS -->
-        {% if cv_output.skills %}
-        <section class="mb-6">
-            <h2 class="text-lg font-bold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3">Core Competencies & Skills</h2>
-            <div class="grid grid-cols-2 gap-x-8 gap-y-1 text-sm">
-                {% if cv_output.skills is string %}
-                    <p>{{ cv_output.skills }}</p>
-                {% elif cv_output.skills is iterable %}
-                    {% for skill in cv_output.skills %}
-                        <p class="flex items-start gap-2">
-                            <span class="mt-1.5 h-1.5 w-1.5 bg-black rounded-full flex-shrink-0"></span>
-                            {{ skill }}
-                        </p>
+            <!-- Yetenekler -->
+            {% if cv_output.optimized_skills %}
+            <section class="mb-6">
+                <h2 class="text-lg font-bold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3">Core Competencies</h2>
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in cv_output.optimized_skills %}
+                        <span class="bg-gray-100 text-gray-800 text-sm font-medium px-3 py-1 rounded">{{ skill }}</span>
                     {% endfor %}
-                {% endif %}
-            </div>
-        </section>
-        {% endif %}
-
-        <!-- PROFESSIONAL EXPERIENCE -->
-        {% if cv_output.experience %}
-        <section class="mb-6">
-            <h2 class="text-lg font-bold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3">Professional Experience</h2>
-            <div class="space-y-5">
-                {% for job in cv_output.experience %}
-                <div>
-                    <div class="flex justify-between items-baseline">
-                        <h3 class="font-bold text-sm">{{ job.title }}</h3>
-                        <span class="text-xs text-gray-600 italic">{{ job.dates }}</span>
-                    </div>
-                    <p class="text-sm text-gray-700 font-medium">{{ job.company }}{% if job.location %} | {{ job.location }}{% endif %}</p>
-                    <ul class="mt-2 ml-5 list-disc text-sm text-gray-800 space-y-1">
-                        {% for detail in job.details %}
-                            <li>{{ detail }}</li>
-                        {% endfor %}
-                    </ul>
                 </div>
-                {% endfor %}
-            </div>
-        </section>
-        {% endif %}
+            </section>
+            {% endif %}
 
-        <!-- EDUCATION -->
-        {% if cv_output.education %}
-        <section class="mb-6">
-            <h2 class="text-lg font-bold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3">Education</h2>
-            <div class="space-y-3">
-                {% for edu in cv_output.education %}
-                <div>
-                    <div class="flex justify-between items-baseline">
-                        <h3 class="font-bold text-sm">{{ edu.degree }}</h3>
-                        <span class="text-xs text-gray-600 italic">{{ edu.dates }}</span>
-                    </div>
-                    <p class="text-sm text-gray-700">{{ edu.school }}{% if edu.location %}, {{ edu.location }}{% endif %}</p>
-                    {% if edu.details %}
-                    <ul class="mt-1 ml-5 list-disc text-sm text-gray-800">
-                        {% for detail in edu.details %}
-                            <li>{{ detail }}</li>
-                        {% endfor %}
-                    </ul>
-                    {% endif %}
+            <!-- Deneyimler -->
+            {% if cv_output.optimized_work_experience %}
+            <section class="mb-6 ats-resume-text">
+                <h2 class="text-lg font-bold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3">Professional Experience</h2>
+                <ul class="list-none space-y-4">
+                    {% for exp in cv_output.optimized_work_experience %}
+                        <li class="pl-4 border-l-4 border-gray-300">
+                            <!-- Eğer exp bir string ise direkt yaz, dict ise düzenle -->
+                            {% if exp is string %}
+                                {{ exp }}
+                            {% else %}
+                                <strong>{{ exp.title }}</strong> {% if exp.company %}at {{ exp.company }}{% endif %} 
+                                <span class="text-sm text-gray-600">{% if exp.dates %}({{ exp.dates }}){% endif %}</span>
+                                {% if exp.details %}
+                                <ul class="list-disc mt-1 ml-5 text-sm">
+                                    {% for detail in exp.details %}<li>{{ detail }}</li>{% endfor %}
+                                </ul>
+                                {% endif %}
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+
+            <!-- Projeler -->
+            {% if cv_output.optimized_projects %}
+            <section class="mb-6 ats-resume-text">
+                <h2 class="text-lg font-bold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3">Key Projects</h2>
+                <ul class="list-disc ml-6 space-y-2 text-sm">
+                    {% for project in cv_output.optimized_projects %}
+                        <li>{{ project }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+            
+            <!-- Eğer AI direkt Markdown döndürdüyse yedek olarak burası kullanılır -->
+            {% if not cv_output.optimized_work_experience and cv_output.generated_cv_markdown %}
+            <div class="ats-resume-text prose max-w-none">
+                {{ cv_output.generated_cv_markdown | replace('\n', '<br>') | safe }}
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- SAĞ: AI ANALİZ PANELİ (Yazdırılmaz) -->
+        <div class="lg:col-span-1 space-y-6 no-print">
+            
+            <!-- Puan -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 text-center">
+                <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2">ATS Compatibility Score</h3>
+                <div class="text-6xl font-extrabold {% if cv_output.overall_score >= 80 %}text-green-500{% elif cv_output.overall_score >= 60 %}text-yellow-500{% else %}text-red-500{% endif %}">
+                    {{ cv_output.overall_score }}<span class="text-2xl">/100</span>
                 </div>
-                {% endfor %}
             </div>
-        </section>
-        {% endif %}
 
-        <!-- CERTIFICATIONS (Opsiyonel) -->
-        {% if cv_output.certifications %}
-        <section class="mb-2">
-            <h2 class="text-lg font-bold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3">Certifications</h2>
-            <ul class="ml-5 list-disc text-sm text-gray-800 space-y-1">
-                {% for cert in cv_output.certifications %}
-                    <li>{{ cert }}</li>
-                {% endfor %}
-            </ul>
-        </section>
-        {% endif %}
+            <!-- Öneriler -->
+            {% if cv_output.improvement_recommendations %}
+            <div class="bg-white rounded-xl shadow-sm border p-6">
+                <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Improvement Recommendations</h3>
+                <ul class="space-y-3">
+                    {% for rec in cv_output.improvement_recommendations %}
+                        <li class="flex items-start gap-2 text-sm text-gray-700">
+                            <svg class="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            {{ rec }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
 
+            <!-- Anahtar Kelimeler -->
+            {% if cv_output.optimized_keywords %}
+            <div class="bg-white rounded-xl shadow-sm border p-6">
+                <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Optimized Keywords</h3>
+                <div class="flex flex-wrap gap-2">
+                    {% for kw in cv_output.optimized_keywords %}
+                        <span class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-2.5 py-1 rounded-full">{{ kw }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Önerilen Başlıklar -->
+            {% if cv_output.suggested_job_titles %}
+            <div class="bg-white rounded-xl shadow-sm border p-6">
+                <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Suggested Alternative Titles</h3>
+                <ul class="space-y-1 text-sm text-gray-700">
+                    {% for title in cv_output.suggested_job_titles %}
+                        <li class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-gray-400 rounded-full"></span> {{ title }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+        </div>
     </div>
 </body>
 </html>
