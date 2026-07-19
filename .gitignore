@@ -54,3 +54,5 @@ htmlcov/
 .ropeproject/
 __MACOSX/
 
+.ruff_cache/
+
