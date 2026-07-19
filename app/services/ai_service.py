@@ -3,9 +3,10 @@ import ollama
 from app.models.cv_model_input import CVModelInput
 from app.models.cv_model_output import CVModelOutput
 
+
 @staticmethod
 def build_prompt(cv: CVModelInput) -> str:
-        return f"""
+    return f"""
     You are one of the world's best Resume Writers.
 
     Your job is to write an ATS optimized professional resume.
@@ -139,9 +140,10 @@ def build_prompt(cv: CVModelInput) -> str:
         "suggested_job_titles":[],
         "improvement_recommendations":[],
         "overall_score":95,
-        "language":"English"
+        "language":[]
     }}
     """
+
 
 @staticmethod
 def clean_json(text: str) -> str:
@@ -158,3 +160,50 @@ def clean_json(text: str) -> str:
         text = text[:-3]
 
     return text.strip()
+
+
+class OllamaService:
+    MODEL_NAME = "qwen2.5:7b"
+
+    @classmethod
+    def generate_cv(cls, cv: CVModelInput) -> CVModelOutput:
+        prompt = cls.build_prompt(cv)
+        try:
+            response = ollama.chat(
+                model=cls.MODEL_NAME,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are an expert ATS Resume Writer, "
+                            "HR Recruiter, Career Coach and Technical Recruiter."
+                            "Always answer ONLY valid JSON."
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                options={"temperature": 0.3, "top_p": 0.9},
+            )
+
+            raw = response["message"]["content"]
+            raw = cls.clean_json(raw)
+            data = json.loads(raw)
+            return CVModelOutput(
+                full_name=data["full_name"],
+                generated_professional_summary=data["professional_summary"],
+                generated_career_objective=data["career_objective"],
+                generated_cv_markdown=data["cv_markdown"],
+                optimized_skills=data["optimized_skills"],
+                optimized_projects=data["optimized_projects"],
+                optimized_work_experience=data["optimized_work_experience"],
+                optimized_keywords=data["optimized_keywords"],
+                suggested_job_titles=data["suggested_job_titles"],
+                improvement_recommendations=data["improvement_recommendations"],
+                overall_score=data["overall_score"],
+                language_used=data["language"],
+            )
+
+        except json.JSONDecodeError as e:
+            raise ValueError(f"Model invalid JSON returned.\n{e}")
+        except Exception as e:
+            raise RuntimeError(str(e))
