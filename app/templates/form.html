@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI CV Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen py-10 px-4 font-sans">
+
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-900">
+CV Builder</h1>
+            <p class="mt-2 text-gray-500">Provide as much detail as possible for the best AI optimization.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(category_filter=["error"]) %}
+            {% if messages %}
+                <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-md">
+                    {% for message in messages %}<p class="text-sm text-red-700">{{ message }}</p>{% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="/create" method="POST" class="bg-white shadow-xl rounded-xl p-8 space-y-6 border border-gray-100">
+            
+            <!-- TARGET JOB -->
+            <details open class="group border border-gray-200 rounded-lg">
+                <summary class="flex justify-between items-center p-4 cursor-pointer font-semibold text-gray-800">
+                    Target Job Information
+                    <span class="transition group-open:rotate-180">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </span>
+                </summary>
+                <div class="p-4 pt-0 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Target Job Title <span class="text-red-500">*</span></label>
+                        <input type="text" name="target_job_title" required class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Target Company <span class="text-red-500">*</span></label>
+                        <input type="text" name="target_company" required class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Language <span class="text-red-500">*</span></label>
+                        <select name="target_language" required class="mt-1 w-full px-3 py-2 border rounded-lg bg-white">
+                            <option value="English">English</option><option value="Turkish">Turkish</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Max Pages <span class="text-red-500">*</span></label>
+                        <select name="maximum_page_count" required class="mt-1 w-full px-3 py-2 border rounded-lg bg-white">
+                            <option value="1">1 Page</option><option value="2" selected>2 Pages</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2 flex items-center gap-2">
+                        <input type="checkbox" name="ats_optimized" id="ats" class="h-4 w-4 text-blue-600 rounded" checked>
+                        <label for="ats" class="text-sm text-gray-700">ATS Optimized (Classic Template)</label>
+                        <input type="hidden" name="cv_template_style" value="ats_classic">
+                    </div>
+                </div>
+            </details>
+
+            <!-- PERSONAL INFO -->
+            <details open class="group border border-gray-200 rounded-lg">
+                <summary class="flex justify-between items-center p-4 cursor-pointer font-semibold text-gray-800">
+                    Personal Information
+                    <span class="transition group-open:rotate-180">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </span>
+                </summary>
+                <div class="p-4 pt-0 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium text-gray-700">First Name <span class="text-red-500">*</span></label><input type="text" name="first_name" required class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Last Name <span class="text-red-500">*</span></label><input type="text" name="last_name" required class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Professional Title <span class="text-red-500">*</span></label><input type="text" name="professional_title" placeholder="e.g. Senior Backend Developer" required class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Email <span class="text-red-500">*</span></label><input type="email" name="email" required class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Phone Number</label><input type="tel" name="phone_number" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">LinkedIn URL</label><input type="url" name="linkedin_url" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">GitHub URL</label><input type="url" name="github_url" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Portfolio URL</label><input type="url" name="portfolio_url" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                </div>
+            </details>
+
+            <!-- BACKGROUND & EXPERIENCE -->
+            <details class="group border border-gray-200 rounded-lg">
+                <summary class="flex justify-between items-center p-4 cursor-pointer font-semibold text-gray-800">
+                    Background & Experience (Paste your raw data here)
+                    <span class="transition group-open:rotate-180">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </span>
+                </summary>
+                <div class="p-4 pt-0 space-y-4">
+                    <div><label class="block text-sm font-medium text-gray-700">Professional Summary</label><textarea name="professional_summary" rows="3" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Brief overview of your career..."></textarea></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Work Experience</label><textarea name="work_experiences" rows="5" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Company - Role - Dates - Responsibilities..."></textarea></div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="block text-sm font-medium text-gray-700">Education</label><textarea name="educations" rows="3" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea></div>
+                        <div><label class="block text-sm font-medium text-gray-700">Projects</label><textarea name="projects" rows="3" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea></div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- SKILLS & EXTRAS -->
+            <details class="group border border-gray-200 rounded-lg">
+                <summary class="flex justify-between items-center p-4 cursor-pointer font-semibold text-gray-800">
+                    Skills, Extras & Additional Notes
+                    <span class="transition group-open:rotate-180">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </span>
+                </summary>
+                <div class="p-4 pt-0 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium text-gray-700">Technical Skills</label><textarea name="technical_skills" rows="2" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Python, Docker, AWS..."></textarea></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Soft Skills</label><textarea name="soft_skills" rows="2" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Languages</label><input type="text" name="languages" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="English (C2), Turkish (Native)"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Certifications</label><input type="text" name="certifications" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Awards</label><input type="text" name="awards" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Volunteer Experience</label><input type="text" name="volunteer_experiences" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Hobbies</label><input type="text" name="hobbies" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Additional Prompt for AI</label><input type="text" name="additional_prompt" class="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Focus more on leadership skills"></div>
+                </div>
+            </details>
+
+            <button type="submit" class="w-full py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition">
+                Generate AI Optimized Resume
+            </button>
+        </form>
+    </div>
+</body>
+</html>
