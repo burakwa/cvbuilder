@@ -17,14 +17,24 @@ class OllamaService:
                     {
                         "role": "system",
                         "content": (
-                            "You are an expert ATS Resume Writer, "
-                            "HR Recruiter, Career Coach and Technical Recruiter. "
-                            "Always answer ONLY valid JSON."
+                            "Sen dünyanın en iyi CV Yazarı, Kariyer Koçu, ATS (Applicant Tracking System) Uzmanı ve İnsan Kaynakları Yöneticisisin. "
+                            "Görevin, verilen ham bilgileri alıp, hedef pozisyona tam uyumlu, profesyonel, detaylı ve etkileyici bir CV'ye dönüştürmek.\n"
+                            "KURALLAR:\n"
+                            "1. CEVABINI KESİNLİKLE SADECE GEÇERLİ BİR JSON OLARAK VER.\n"
+                            "2. JSON dışında hiçbir açıklama, selamlaşma veya markdown kod bloğu (```) kullanma.\n"
+                            "3. Cümleleri KISMA. Detaylı, açıklamalı ve zengin bir dil kullan. Özetler en az 4-5 cümle olmalıdır.\n"
+                            "4. İş deneyimlerinde STAR (Situation, Task, Action, Result) metodunu kullan ve güçlü eylem fiilleri (Geliştirdim, Yönettim, Artırdım vb.) kullan.\n"
+                            "5. Hedeflenen dili ve üslubu harfiyen uygula."
                         ),
                     },
                     {"role": "user", "content": prompt},
                 ],
-                options={"temperature": 0.3, "top_p": 0.9},
+                # KRİTİK DÜZENLEMELER BURADA:
+                options={
+                    "temperature": 0.7,  # Daha yaratıcı ve uzun cevaplar için yükseltildi
+                    "top_p": 0.9,
+                    "num_predict": 4096,  # Modelin cevabı erken kesmemesi için token limiti verildi (CV uzun olabilir)
+                },
             )
 
             raw = response["message"]["content"]
@@ -42,135 +52,95 @@ class OllamaService:
                 optimized_keywords=data.get("optimized_keywords", []),
                 suggested_job_titles=data.get("suggested_job_titles", []),
                 improvement_recommendations=data.get("improvement_recommendations", []),
-                overall_score=int(
-                    data.get("overall_score", 0)
-                ),  # String dönme ihtimaline karşı int'a çevirdik
+                overall_score=int(data.get("overall_score", 0)),
                 language_used=data.get("language", []),
             )
 
         except json.JSONDecodeError as e:
             raise ValueError(
-                f"Model invalid JSON returned.\nRaw Output:\n{raw}\n\nError: {e}"
+                f"Model geçersiz bir JSON döndürdü.\nHam Çıktı:\n{raw}\n\nHata: {e}"
             )
         except Exception as e:
             raise RuntimeError(
-                f"An error occurred while communicating with Ollama: {str(e)}"
+                f"Ollama ile iletişim sırasında bir hata oluştu: {str(e)}"
             )
 
     @staticmethod
     def _build_prompt(cv: CVModelInput) -> str:
-        # Dikkat: personal_information bir dict olduğu için .get() ile güvenli erişim yapıyoruz.
         pi = cv.personal_information
 
         return f"""
-        You are one of the world's best Resume Writers.
+        Aşağıdaki ham bilgileri kullanarak "{cv.target_job_title}" pozisyonu için "{cv.target_company}" şirketine özel, "{cv.target_language}" dilinde, "{cv.cv_template_style}" tarzında, maksimum {cv.maximum_page_count} sayfalık bir CV oluştur. ATS uyumlu: {cv.ats_optimized}.
 
-        Your job is to write an ATS optimized professional resume.
+        KİŞİSEL BİLGİLER
+        Ad Soyad: {pi.get("first_name", "")} {pi.get("last_name", "")}
+        Unvan: {pi.get("professional_title", "")}
+        İletişim: {pi.get("email", "")} | {pi.get("phone_number", "")}
+        Linkler: LinkedIn: {pi.get("linkedin_url", "")} | Github: {pi.get("github_url", "")} | Portfolio: {pi.get("portfolio_url", "")}
 
-        IMPORTANT RULES
+        MEVCUT BİLGİLER
+        - Kariyer Özeti: {cv.professional_summary or "Belirtilmemiş"}
+        - Kariyer Hedefi: {cv.career_objective or "Belirtilmemiş"}
+        - Eğitim: {cv.educations or "Belirtilmemiş"}
+        - İş Deneyimi: {cv.work_experiences or "Belirtilmemiş"}
+        - Projeler: {cv.projects or "Belirtilmemiş"}
+        - Teknik Yetenekler: {cv.technical_skills or "Belirtilmemiş"}
+        - Sosyal Yetenekler: {cv.soft_skills or "Belirtilmemiş"}
+        - Diller: {cv.languages or "Belirtilmemiş"}
+        - Sertifikalar: {cv.certifications or "Belirtilmemiş"}
+        - Ödüller: {cv.awards or "Belirtilmemiş"}
+        - Gönüllü Çalışmalar: {cv.volunteer_experiences or "Belirtilmemiş"}
+        - Hobiler: {cv.hobbies or "Belirtilmemiş"}
+        - Ek Notlar: {cv.additional_prompt or "Yok"}
 
-        - Return ONLY JSON.
-        - Never use markdown inside the JSON values unless specifically asked.
-        - Never explain anything.
-        - Do not wrap JSON with ```.
-
-        Write the resume for the following target job.
-
-        Target Job
-        {cv.target_job_title}
-
-        Target Company
-        {cv.target_company}
-
-        Resume Language
-        {cv.target_language}
-
-        Resume Style
-        {cv.cv_template_style}
-
-        Maximum Pages
-        {cv.maximum_page_count}
-
-        ATS Optimized
-        {cv.ats_optimized}
-
-        Personal Information
-        Name: {pi.get("first_name", "")} {pi.get("last_name", "")}
-        Professional Title: {pi.get("professional_title", "")}
-        Email: {pi.get("email", "")}
-        Phone: {pi.get("phone_number", "")}
-        LinkedIn: {pi.get("linkedin_url", "")}
-        Github: {pi.get("github_url", "")}
-        Portfolio: {pi.get("portfolio_url", "")}
-
-        Career Summary
-        {cv.professional_summary or "Not provided"}
-
-        Career Objective
-        {cv.career_objective or "Not provided"}
-
-        Education
-        {cv.educations or "Not provided"}
-
-        Work Experience
-        {cv.work_experiences or "Not provided"}
-
-        Projects
-        {cv.projects or "Not provided"}
-
-        Technical Skills
-        {cv.technical_skills or "Not provided"}
-
-        Soft Skills
-        {cv.soft_skills or "Not provided"}
-
-        Languages
-        {cv.languages or "Not provided"}
-
-        Certificates
-        {cv.certifications or "Not provided"}
-
-        Awards
-        {cv.awards or "Not provided"}
-
-        Volunteer Experience
-        {cv.volunteer_experiences or "Not provided"}
-
-        Hobbies
-        {cv.hobbies or "Not provided"}
-
-        Additional Notes
-        {cv.additional_prompt or "Not provided"}
-
-        Return EXACTLY this JSON schema.
+        Lütfen aşağıdaki JSON şemasını TAMAMEN DOLDURARAK döndür. İç içe dizilerin (array) yapısına dikkat et. Metinleri uzat ve zenginleştir.
 
         {{
-            "full_name":"",
-            "professional_summary":"",
-            "career_objective":"",
-            "cv_markdown":"",
-            "optimized_skills":[],
-            "optimized_projects":[],
-            "optimized_work_experience":[],
-            "optimized_keywords":[],
-            "suggested_job_titles":[],
-            "improvement_recommendations":[],
-            "overall_score":95,
-            "language":[]
+            "full_name": "{pi.get("first_name", "")} {pi.get("last_name", "")}",
+            "professional_summary": "En az 4-5 cümlelik, etkileyici ve hedef pozisyona odaklı detaylı bir profesyonel özet yaz.",
+            "career_objective": "Kariyer hedefini detaylı ve vizyoner bir şekilde ifade et.",
+            "cv_markdown": "Tüm CV'yi baştan sona, detaylı, uzun ve profesyonel bir Markdown formatında yaz. Kısaltmalar yapma, her deneyimi ve projeyi madde madde uzun uzun anlat.",
+            "optimized_skills": [
+                {{
+                    "category": "Programlama Dilleri",
+                    "skills": ["Python", "JavaScript"]
+                }}
+            ],
+            "optimized_projects": [
+                {{
+                    "project_name": "Proje Adı",
+                    "role": "Rolünüz",
+                    "technologies": ["Tech1", "Tech2"],
+                    "description": "Projeyi detaylıca anlatan uzun bir paragraf ve maddeler yaz."
+                }}
+            ],
+            "optimized_work_experience": [
+                {{
+                    "company_name": "Şirket Adı",
+                    "job_title": "Görev Unvanı",
+                    "duration": "Başlangıç - Bitiş",
+                    "location": "Şehir, Ülke",
+                    "bullets": [
+                        "Güçlü bir eylem fiili ile başlayan, ne yaptığını, nasıl yaptığını ve sonucunu belirten detaylı cümle.",
+                        "Bir başka başarının detaylı açıklaması."
+                    ]
+                }}
+            ],
+            "optimized_keywords": ["ATS için anahtar kelime 1", "anahtar kelime 2"],
+            "suggested_job_titles": ["Önerilen İş Unvanı 1", "Önerilen İş Unvanı 2"],
+            "improvement_recommendations": ["CV'nin daha iyi olması için detaylı öneri 1", "öneri 2"],
+            "overall_score": 85,
+            "language": ["{cv.target_language}"]
         }}
         """
 
     @staticmethod
     def _clean_json(text: str) -> str:
         text = text.strip()
-
         if text.startswith("```json"):
             text = text.replace("```json", "", 1)
-
         if text.startswith("```"):
             text = text.replace("```", "", 1)
-
         if text.endswith("```"):
             text = text[:-3]
-
         return text.strip()
