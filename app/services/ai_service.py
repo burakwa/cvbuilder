@@ -1,4 +1,5 @@
 import json
+import re  # <-- 1. EKLENDİ: Tek tırnak düzeltme işlemi için gereklidir
 import ollama
 from app.models.cv_model_input import CVModelInput
 from app.models.cv_model_output import CVModelOutput
@@ -30,15 +31,18 @@ class OllamaService:
                     {"role": "user", "content": prompt},
                 ],
                 # KRİTİK DÜZENLEMELER BURADA:
+                format="json",  # <-- 2. EKLENDİ: Ollama'nın token üretimini JSON grammara kilitleyerek tek tırnak problemini kökten çözer
                 options={
-                    "temperature": 0.7,  # Daha yaratıcı ve uzun cevaplar için yükseltildi
+                    "temperature": 0.7,
                     "top_p": 0.9,
-                    "num_predict": 4096,  # Modelin cevabı erken kesmemesi için token limiti verildi (CV uzun olabilir)
+                    "num_predict": 4096,
                 },
             )
 
             raw = response["message"]["content"]
-            raw = cls._clean_json(raw)
+            raw = cls._clean_json(
+                raw
+            )  # Artık hem markdown'ı temizler hem de tek tırnağı çift tırnağa çevirir
             data = json.loads(raw)
 
             return CVModelOutput(
@@ -136,6 +140,7 @@ class OllamaService:
 
     @staticmethod
     def _clean_json(text: str) -> str:
+        # 1. Adım: Markdown blokları temizle
         text = text.strip()
         if text.startswith("```json"):
             text = text.replace("```json", "", 1)
@@ -143,4 +148,19 @@ class OllamaService:
             text = text.replace("```", "", 1)
         if text.endswith("```"):
             text = text[:-3]
+
+        # <-- 3. EKLENDİ: GÜVENLİK AĞI (Fallback) -->
+        # Eğer Ollama format="json" desteklemiyorsa veya hata yaparsa,
+        # Python sözlük formatındaki tek tırnakları ('') JSON çift tırnaklarına ("") çevirir.
+
+        # Python mantıksal ifadelerini JSON formatına çevir
+        text = (
+            text.replace(": True", ": true")
+            .replace(": False", ": false")
+            .replace(": None", ": null")
+        )
+
+        # Kaçış karakteri (\) olmayan tek tırnakları çift tırnağa çevir
+        text = re.sub(r"(?<!\\)'", '"', text)
+
         return text.strip()
