@@ -76,3 +76,14 @@ def test_create_cv_missing_required_fields(client, valid_payload):
 
     assert response.status_code == 200
 
+@patch('app.ai_services.OllamaService.generate_cv')
+def test_create_cv_json_parse_error(mock_generate_cv, client, valid_payload):
+    """Ollama'dan gelen yanıtın JSON parse edilememesi durumunda (ValueError) hata yönetimini test eder."""
+    mock_generate_cv.side_effect = ValueError("Geçersiz JSON formatı")
+
+    response = client.post("/create", data=valid_payload)
+
+    assert response.status_code == 200
+    assert b"JSON Parse Error" in response.data
+
+
