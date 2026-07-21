@@ -2,7 +2,7 @@ import pytest
 from app.models.cv_model_input import CVModelInput
 from app.models.cv_model_output import CVModelOutput
 from app.services.ai_service import OllamaService
-from unittest.mock import patch
+
 
 def get_valid_mock_response():
     """Ollama'nın başarılı bir şekilde döndürdüğü geçerli JSON yapısı"""
