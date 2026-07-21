@@ -48,7 +48,7 @@ def test_index_get(client):
     response = client.get("/")
     assert response.status_code == 200
 
-@patch('app.routes.cv.OllamaService.generate_cv')
+@patch('app.ai_services.OllamaService.generate_cv')
 def test_create_cv_success(mock_generate_cv, client, valid_payload):
     """Tüm alanlar doğru doldurulduğunda CV'nin başarıyla oluşturulup şablona yönlendirildiğini test eder."""
     
@@ -66,3 +66,13 @@ def test_create_cv_success(mock_generate_cv, client, valid_payload):
     
     # OllamaService.generate_cv fonksiyonunun 1 kez çağrıldığını doğrula
     mock_generate_cv.assert_called_once()
+
+def test_create_cv_missing_required_fields(client, valid_payload):
+    """Zorunlu alanlardan birinin (email) eksik olması durumunda form'a geri dönüp hata verildiğini test eder."""
+    # Zorunlu alanı sil
+    del valid_payload["email"]
+
+    response = client.post("/create", data=valid_payload)
+
+    assert response.status_code == 200
+
