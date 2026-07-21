@@ -42,3 +42,9 @@ def valid_payload():
         "work_experiences": "Şirket A - Yazılımcı",
         "technical_skills": "Python, Flask, JavaScript"
     }
+
+def test_index_get(client):
+    """Ana sayfanın (form) başarıyla render edildiğini test eder."""
+    response = client.get("/")
+    assert response.status_code == 200
+
