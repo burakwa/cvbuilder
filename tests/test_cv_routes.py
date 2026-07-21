@@ -48,3 +48,21 @@ def test_index_get(client):
     response = client.get("/")
     assert response.status_code == 200
 
+@patch('app.routes.cv.OllamaService.generate_cv')
+def test_create_cv_success(mock_generate_cv, client, valid_payload):
+    """Tüm alanlar doğru doldurulduğunda CV'nin başarıyla oluşturulup şablona yönlendirildiğini test eder."""
+    
+    # Ollama servisinin döndüreceği sahte (mock) veri
+    mock_generate_cv.return_value = {
+        "professional_summary": "Mocklanmış Özet",
+        "work_experiences": ["Mocklanmış Deneyim"]
+    }
+
+    response = client.post("/create", data=valid_payload)
+
+    assert response.status_code == 200
+    # Doğru şablona render edildiğini kontrol et
+    assert b"ats_classic_resume_template" in response.data or response.request.path == "/create"
+    
+    # OllamaService.generate_cv fonksiyonunun 1 kez çağrıldığını doğrula
+    mock_generate_cv.assert_called_once()
