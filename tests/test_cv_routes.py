@@ -86,4 +86,12 @@ def test_create_cv_json_parse_error(mock_generate_cv, client, valid_payload):
     assert response.status_code == 200
     assert b"JSON Parse Error" in response.data
 
+@patch('app.ai_services.OllamaService.generate_cv')
+def test_create_cv_ollama_runtime_error(mock_generate_cv, client, valid_payload):
+    """Ollama servisinin çalışmaması/ulaşılamaması durumunda (RuntimeError) hata yönetimini test eder."""
+    mock_generate_cv.side_effect = RuntimeError("Ollama servisine bağlanılamadı")
 
+    response = client.post("/create", data=valid_payload)
+
+    assert response.status_code == 200
+    assert b"Ollama Error" in response.data
