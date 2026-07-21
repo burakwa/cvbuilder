@@ -1,0 +1,44 @@
+import pytest
+from unittest.mock import patch, MagicMock
+from flask import Flask
+from app.controllers.cv_routes import cv_bp
+
+@pytest.fixture
+def app():
+    """Testler için minimal bir Flask uygulaması oluşturur."""
+    app = Flask(__name__)
+    app.config['SECRET_KEY'] = 'test-secret-key'
+    app.config['TESTING'] = True
+    
+
+    app.register_blueprint(cv_bp)
+    
+
+    with app.app_context():
+        yield app
+
+@pytest.fixture
+def client(app):
+    """Test istekleri yapmak için bir test client'ı döndürür."""
+    return app.test_client()
+
+@pytest.fixture
+def valid_payload():
+    """Form'dan gelecek geçerli ve eksiksiz veri setini temsil eder."""
+    return {
+        "target_job_title": "Yazılım Geliştirici",
+        "target_company": "Teknoloji A.Ş.",
+        "target_language": "Türkçe",
+        "cv_template_style": "Klasik",
+        "maximum_page_count": "2",
+        "ats_optimized": "on", 
+        "first_name": "Ahmet",
+        "last_name": "Yılmaz",
+        "professional_title": "Full Stack Developer",
+        "email": "ahmet@test.com",
+        "phone_number": "0555 555 55 55",
+        "linkedin_url": "https://linkedin.com/in/ahmet",
+        "professional_summary": "5 yıllık deneyimli yazılımcı.",
+        "work_experiences": "Şirket A - Yazılımcı",
+        "technical_skills": "Python, Flask, JavaScript"
+    }
